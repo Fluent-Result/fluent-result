@@ -1,0 +1,27 @@
+<project xmlns="http://maven.apache.org/POM/4.1.0">
+
+    <parent/>
+
+    <artifactId>fluent-result</artifactId>
+    <name>Fluent Result</name>
+    <description>A result library helping you get rid of your exceptions, handling errors in a more fluent way.</description>
+
+    <properties>
+        <!-- The tests live in fluent-result-tests, which runs PIT against this module -->
+        <skipPitest>true</skipPitest>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <reportOutputDirectory>${session.rootDirectory}/</reportOutputDirectory>
+                    <additionalOptions>-html5</additionalOptions>
+                    <destDir>docs</destDir>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
