@@ -2,6 +2,7 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.*;
 
 class BooleanResult_Verify_Predicate_Test {
@@ -12,10 +13,7 @@ class BooleanResult_Verify_Predicate_Test {
                 .verify(
                         val -> !val,
                         () -> "ValidationError");
-        result.consumeEither(
-                () -> fail("Should not be true"),
-                () -> {},
-                err -> fail("Should not be error"));
+        assertThat(result).isFalse();
     }
 
     @Test
@@ -24,10 +22,7 @@ class BooleanResult_Verify_Predicate_Test {
                 .verify(
                         val -> !val,
                         (b) -> "ValidationError " + b);
-        result.consumeEither(
-                () -> fail("Should not be true"),
-                () -> {},
-                err -> fail("Should not be error"));
+        assertThat(result).isFalse();
     }
 
     @Test
@@ -36,10 +31,7 @@ class BooleanResult_Verify_Predicate_Test {
                 .verify(
                         val -> !val,
                         (b) -> "ValidationError " + b);
-        result.consumeEither(
-                () -> fail("Should not be true"),
-                () -> fail("Should not be false"),
-                err -> {});
+        assertThat(result).isError();
     }
 
     @Test
@@ -48,9 +40,7 @@ class BooleanResult_Verify_Predicate_Test {
                 .verify(
                         val -> !val,
                         () -> "ValidationError");
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("ValidationError"));
+        assertThat(result).hasError("ValidationError");
     }
 
     @Test
@@ -59,9 +49,7 @@ class BooleanResult_Verify_Predicate_Test {
                 .verify(
                         val -> !val,
                         (b) -> "ValidationError " + b);
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("ValidationError " + true));
+        assertThat(result).hasError("ValidationError " + true);
     }
 
     @Test
@@ -70,8 +58,6 @@ class BooleanResult_Verify_Predicate_Test {
                 .verify(
                         val -> fail("Should not run verificator"),
                         () -> "ValidationError");
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 }

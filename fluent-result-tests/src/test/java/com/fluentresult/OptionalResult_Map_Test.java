@@ -7,6 +7,7 @@ import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_Map_Test {
 
@@ -15,9 +16,7 @@ class OptionalResult_Map_Test {
         Result<Integer, String> result =
                 OptionalResult.<String, String>success("Success")
                         .map(maybeVal -> maybeVal.map(String::length).orElse(4));
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo(7),
-                err -> fail("Should not be error"));
+        assertThat(result).hasValue(7);
     }
 
     @Test

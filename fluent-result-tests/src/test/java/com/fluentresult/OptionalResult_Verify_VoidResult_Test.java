@@ -2,10 +2,9 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_Verify_VoidResult_Test {
 
@@ -13,40 +12,28 @@ class OptionalResult_Verify_VoidResult_Test {
     void verify_voidResult_success_shouldKeepSuccessResultWhenVoidResultSuccess() {
         OptionalResult<String, String> result = OptionalResult.<String, String>success("Success")
                 .verify(val -> VoidResult.success());
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                () -> fail("Should not be empty"),
-                err -> fail("Should not be error"));
+        assertThat(result).hasValue("Success");
     }
 
     @Test
     void verify_voidResult_empty_shouldKeepSuccessResultWhenVoidResultSuccess() {
         OptionalResult<String, String> result = OptionalResult.<String, String>empty()
                 .verify(val -> VoidResult.success());
-        List<String> results = new ArrayList<>();
-        result.consumeEither(
-                val -> fail("expected empty"),
-                () -> results.add("Empty"),
-                err -> fail("Should not be error"));
-        assertThat(results).isEqualTo(List.of("Empty"));
+        assertThat(result).isEmpty();
     }
 
     @Test
     void verify_voidResult_success_shouldChangeToErrorWhenVoidResultError() {
         OptionalResult<String, String> result = OptionalResult.<String, String>success("Success")
                 .verify(val -> VoidResult.error("ValidationError"));
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("ValidationError"));
+        assertThat(result).hasError("ValidationError");
     }
 
     @Test
     void verify_voidResult_error_shouldKeepOriginalError() {
         OptionalResult<String, String> result = OptionalResult.<String, String>error("Error")
                 .verify(val -> fail("Should not be run"));
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test

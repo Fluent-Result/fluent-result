@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_Verify_Predicate_Error_Function_Test {
 
@@ -15,10 +16,7 @@ class OptionalResult_Verify_Predicate_Error_Function_Test {
                 .verify(
                         maybeVal -> maybeVal.map(val -> val.length() == 7).orElse(false),
                         (s) -> "ValidationError " + s);
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                () -> fail("Should not be empty"),
-                err -> fail("Should not be error"));
+        assertThat(result).hasValue("Success");
     }
 
     @Test
@@ -27,9 +25,7 @@ class OptionalResult_Verify_Predicate_Error_Function_Test {
                 .verify(
                         maybeVal -> maybeVal.map(val -> val.length() == 5).orElse(false),
                         (s) -> "ValidationError " + s);
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("ValidationError Optional[Success]"));
+        assertThat(result).hasError("ValidationError Optional[Success]");
     }
 
     @Test
@@ -38,9 +34,7 @@ class OptionalResult_Verify_Predicate_Error_Function_Test {
                 .verify(
                         maybeVal -> maybeVal.map(val -> val.length() == 5).orElse(false),
                         (s) -> "ValidationError " + s);
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test
@@ -51,9 +45,7 @@ class OptionalResult_Verify_Predicate_Error_Function_Test {
                             throw new RuntimeException();
                         },
                         (s) -> "ValidationError " + s);
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test

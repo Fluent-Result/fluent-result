@@ -2,35 +2,29 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
 
 class BooleanResult_Recover_Test {
 
     @Test
     void recover_success_shouldRemainFalse() {
-        BooleanResult.success(false)
-                .recover(e -> true)
-                .consumeEither(
-                        val -> assertThat(val).isEqualTo(false),
-                        err -> fail("Should not be error"));
+        assertThat(BooleanResult.success(false)
+                .recover(e -> true))
+                .isFalse();
     }
 
     @Test
     void recover_empty_shouldRemainTrue() {
-        BooleanResult.success(true)
-                .recover(e -> false)
-                .consumeEither(
-                        val -> assertThat(val).isEqualTo(true),
-                        err -> fail("Should not be error"));
+        assertThat(BooleanResult.success(true)
+                .recover(e -> false))
+                .isTrue();
     }
 
     @Test
     void recover_error_shouldApplyRecoverFunction() {
-        BooleanResult.error("Error")
-                .recover(e -> true)
-                .consumeEither(
-                        val -> assertThat(val).isEqualTo(true),
-                        err -> fail("Should not be error"));
+        assertThat(BooleanResult.error("Error")
+                .recover(e -> true))
+                .isTrue();
     }
 }

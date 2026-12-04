@@ -3,37 +3,26 @@ package com.fluentresult;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_MapError_Test {
 
     @Test
     void map_success_shouldNotMap() {
         OptionalResult<String, String> result = OptionalResult.success("Success");
-        result.mapError(err -> fail("Should not run")).consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                () -> fail("Should not be empty"),
-                err -> fail("Should not be error")
-        );
+        assertThat(result.mapError(err -> fail("Should not run"))).hasValue("Success");
     }
 
     @Test
     void map_empty_shouldNotMap() {
         OptionalResult<String, String> result = OptionalResult.empty();
-        result.mapError(err -> fail("Should not run")).consumeEither(
-                val -> fail("Should not have value"),
-                () -> {},
-                err -> fail("Should not be error")
-        );
+        assertThat(result.mapError(err -> fail("Should not run"))).isEmpty();
     }
 
     @Test
     void map_error_shouldMapError() {
         OptionalResult<String, String> result = OptionalResult.error("Error");
-        result.mapError(String::length)
-                .consumeEither(
-                        val -> fail("Should not have value"),
-                        err -> assertThat(err).isEqualTo(5)
-                );
+        assertThat(result.mapError(String::length)).hasError(5);
     }
 
     @Test

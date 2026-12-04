@@ -2,19 +2,15 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class Result_FlatMapToVoidResult_Test {
 
     @Test
     void flatMapToVoidResult_success_shouldFlatMapValue() {
         Result<String, String> result = Result.success("Success");
-        result.flatMapToVoidResult(val -> VoidResult.success())
-                .consumeEither(
-                        () -> {},
-                        err -> fail("Should not be error")
-                );
+        assertThat(result.flatMapToVoidResult(val -> VoidResult.success()))
+                .isSuccess();
     }
 
     @Test

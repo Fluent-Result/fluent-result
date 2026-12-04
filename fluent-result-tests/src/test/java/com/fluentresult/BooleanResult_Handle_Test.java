@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class BooleanResult_Handle_Test {
 
@@ -12,10 +14,7 @@ class BooleanResult_Handle_Test {
     void handle_success_shouldContainValue() {
         BooleanResult<Exception> result =
                 BooleanResult.handle(() -> true);
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo(true),
-                err -> fail("Should not be error")
-        );
+        assertThat(result).isTrue();
     }
 
     @Test
@@ -23,10 +22,7 @@ class BooleanResult_Handle_Test {
         BooleanResult<Exception> result = BooleanResult.handle(() -> {
             throw new IOException("Error");
         });
-        result.consumeEither(
-                val -> fail("Should not be success"),
-                err -> assertThat(err).isInstanceOf(IOException.class)
-        );
+        assertThat(result).error().isInstanceOf(IOException.class);
     }
 
     @Test
@@ -48,10 +44,7 @@ class BooleanResult_Handle_Test {
         });
         boolean interrupted = Thread.interrupted(); // reads and clears the flag
         assertThat(interrupted).isTrue();
-        result.consumeEither(
-                val -> fail("Should not be success"),
-                err -> assertThat(err).isInstanceOf(InterruptedException.class)
-        );
+        assertThat(result).error().isInstanceOf(InterruptedException.class);
     }
 
     @Test

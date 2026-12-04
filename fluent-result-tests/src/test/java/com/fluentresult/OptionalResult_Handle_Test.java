@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_Handle_Test {
 
@@ -13,11 +15,7 @@ class OptionalResult_Handle_Test {
     void handle_success_shouldContainValue() {
         OptionalResult<String, Exception> result =
                 OptionalResult.handle(() -> Optional.of("Success"));
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                () -> fail("Should not be empty"),
-                err -> fail("Should not be error")
-        );
+        assertThat(result).hasValue("Success");
     }
 
     @Test
@@ -25,10 +23,7 @@ class OptionalResult_Handle_Test {
         OptionalResult<String, Exception> result = OptionalResult.handle(() -> {
             throw new IOException("Error");
         });
-        result.consumeEither(
-                val -> fail("Should not be success"),
-                err -> assertThat(err).isInstanceOf(IOException.class)
-        );
+        assertThat(result).error().isInstanceOf(IOException.class);
     }
 
     @Test
@@ -50,10 +45,7 @@ class OptionalResult_Handle_Test {
         });
         boolean interrupted = Thread.interrupted(); // reads and clears the flag
         assertThat(interrupted).isTrue();
-        result.consumeEither(
-                val -> fail("Should not be success"),
-                err -> assertThat(err).isInstanceOf(InterruptedException.class)
-        );
+        assertThat(result).error().isInstanceOf(InterruptedException.class);
     }
 
     @Test

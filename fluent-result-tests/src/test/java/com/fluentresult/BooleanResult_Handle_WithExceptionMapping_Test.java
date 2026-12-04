@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.*;
 
 class BooleanResult_Handle_WithExceptionMapping_Test {
@@ -13,10 +14,7 @@ class BooleanResult_Handle_WithExceptionMapping_Test {
         BooleanResult<Exception> result = BooleanResult.handle(
                 () -> true,
                 ex -> fail("Should not map exception"));
-        result.consumeEither(
-                val -> assertThat(val).isTrue(),
-                err -> fail("Should not be error")
-        );
+        assertThat(result).isTrue();
     }
 
     @Test
@@ -26,10 +24,7 @@ class BooleanResult_Handle_WithExceptionMapping_Test {
                     throw new IOException("Error");
                 },
                 Exception::getMessage);
-        result.consumeEither(
-                val -> fail("Should not be success"),
-                err -> assertThat(err).isEqualTo("Error")
-        );
+        assertThat(result).hasError("Error");
     }
 
     @Test

@@ -2,8 +2,7 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.fail;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class Result_ToVoidResult_Test {
 
@@ -11,19 +10,13 @@ class Result_ToVoidResult_Test {
     void toVoidResult_success_shouldCreateEmptyVoidResult() {
         Result<String, String> result = Result.success("Success");
         VoidResult<String> voidResult = result.toVoidResult();
-        voidResult.consumeEither(
-                () -> {},
-                err -> fail("Should not be error")
-        );
+        assertThat(voidResult).isSuccess();
     }
 
     @Test
     void toVoidResult_error_shouldKeepError() {
         Result<String, String> result = Result.error("Error");
         VoidResult<String> voidResult = result.toVoidResult();
-        voidResult.consumeEither(
-                () -> fail("Should not be success"),
-                err -> assertThat(err).isEqualTo("Error")
-        );
+        assertThat(voidResult).hasError("Error");
     }
 }

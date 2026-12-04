@@ -2,6 +2,7 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
@@ -12,10 +13,7 @@ class BooleanResult_MapToBoolean_Test {
         BooleanResult<String> result =
                 BooleanResult.<String>success(true)
                         .mapToBoolean(val -> !val);
-        result.consumeEither(
-                () -> fail("Should not be empty"),
-                () -> {},
-                err -> fail("Expected no error"));
+        assertThat(result).isFalse();
     }
 
     @Test

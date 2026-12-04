@@ -2,8 +2,8 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
 
 class VoidResult_FlatReplaceToVoidResult_Test {
 
@@ -12,9 +12,7 @@ class VoidResult_FlatReplaceToVoidResult_Test {
         VoidResult<String> result =
                 VoidResult.<String>success()
                         .flatReplaceToVoidResult(VoidResult::success);
-        result.consumeEither(
-                () -> {},
-                err -> fail("Expected no error"));
+        assertThat(result).isSuccess();
     }
 
     @Test
@@ -22,9 +20,7 @@ class VoidResult_FlatReplaceToVoidResult_Test {
         VoidResult<String> result =
                 VoidResult.<String>success()
                         .flatReplaceToVoidResult(() -> VoidResult.error("Error"));
-        result.consumeEither(
-                () -> fail("Should not be success"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
 

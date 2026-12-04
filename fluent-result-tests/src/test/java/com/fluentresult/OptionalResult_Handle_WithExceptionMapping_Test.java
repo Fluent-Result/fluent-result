@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_Handle_WithExceptionMapping_Test {
 
@@ -14,11 +15,7 @@ class OptionalResult_Handle_WithExceptionMapping_Test {
         OptionalResult<String, Exception> result = OptionalResult.handle(
                 () -> Optional.of("Success"),
                 ex -> fail("Should not map exception"));
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                () -> fail("Should not be empty"),
-                err -> fail("Should not be error")
-        );
+        assertThat(result).hasValue("Success");
     }
 
     @Test
@@ -28,10 +25,7 @@ class OptionalResult_Handle_WithExceptionMapping_Test {
                     throw new IOException("Error");
                 },
                 Exception::getMessage);
-        result.consumeEither(
-                val -> fail("Should not be success"),
-                err -> assertThat(err).isEqualTo("Error")
-        );
+        assertThat(result).hasError("Error");
     }
 
     @Test

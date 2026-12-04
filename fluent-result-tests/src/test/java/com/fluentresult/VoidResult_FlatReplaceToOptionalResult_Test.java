@@ -2,8 +2,7 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class VoidResult_FlatReplaceToOptionalResult_Test {
 
@@ -12,10 +11,7 @@ class VoidResult_FlatReplaceToOptionalResult_Test {
         OptionalResult<String, String> result =
                 VoidResult.<String>success()
                         .flatReplaceToOptionalResult(() -> OptionalResult.success("Success"));
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                () -> fail("Should not be empty"),
-                err -> fail("Expected no error"));
+        assertThat(result).hasValue("Success");
     }
 
     @Test
@@ -23,9 +19,6 @@ class VoidResult_FlatReplaceToOptionalResult_Test {
         OptionalResult<String, String> result =
                 VoidResult.error("Error")
                         .flatReplaceToOptionalResult(() -> OptionalResult.success("Success"));
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> fail("Should not be empty"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 }

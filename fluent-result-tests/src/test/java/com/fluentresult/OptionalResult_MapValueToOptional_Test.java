@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_MapValueToOptional_Test {
 
@@ -13,10 +14,7 @@ class OptionalResult_MapValueToOptional_Test {
         OptionalResult<Integer, String> result =
                 OptionalResult.<String, String>success("Success")
                         .mapValueToOptional(val -> Optional.of(val.length()));
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo(7),
-                () -> fail("Should not be empty"),
-                err -> fail("Expected no error"));
+        assertThat(result).hasValue(7);
     }
 
     @Test
@@ -24,10 +22,7 @@ class OptionalResult_MapValueToOptional_Test {
         OptionalResult<String, String> result =
                 OptionalResult.<String, String>success("Success")
                         .mapValueToOptional(val -> Optional.empty());
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> {},
-                err -> fail("Expected no error"));
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -35,10 +30,7 @@ class OptionalResult_MapValueToOptional_Test {
         OptionalResult<Integer, String> result =
                 OptionalResult.<String, String>empty()
                         .mapValueToOptional(val -> Optional.of(val.length()));
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> {},
-                err -> fail("Expected no error"));
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -46,10 +38,7 @@ class OptionalResult_MapValueToOptional_Test {
         OptionalResult<Integer, String> result =
                 OptionalResult.<String, String>error("OriginalError")
                         .mapValueToOptional(val -> Optional.of(val.length()));
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> fail("Should not be empty"),
-                err -> assertThat(err).isEqualTo("OriginalError"));
+        assertThat(result).hasError("OriginalError");
     }
 
     @Test

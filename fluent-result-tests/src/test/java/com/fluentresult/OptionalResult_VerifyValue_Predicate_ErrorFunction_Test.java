@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_VerifyValue_Predicate_ErrorFunction_Test {
 
@@ -14,10 +15,7 @@ class OptionalResult_VerifyValue_Predicate_ErrorFunction_Test {
         OptionalResult<String, String> result =
                 OptionalResult.<String, String>success("Success")
                         .verifyValue(val -> val.length() == 7, (v) -> "Error " + v);
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                () -> fail("Should not be empty"),
-                err -> fail("Expected no error"));
+        assertThat(result).hasValue("Success");
     }
 
     @Test
@@ -25,10 +23,7 @@ class OptionalResult_VerifyValue_Predicate_ErrorFunction_Test {
         OptionalResult<String, String> result =
                 OptionalResult.<String, String>success("Success")
                         .verifyValue(val -> val.length() == 5, (v) -> "Error " + v);
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> fail("Should not be empty"),
-                err -> assertThat(err).isEqualTo("Error Success"));
+        assertThat(result).hasError("Error Success");
     }
 
     @Test
@@ -36,10 +31,7 @@ class OptionalResult_VerifyValue_Predicate_ErrorFunction_Test {
         OptionalResult<String, String> result =
                 OptionalResult.<String, String>empty()
                         .verifyValue(val -> val.length() == 5, (v) -> "Error " + v);
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> {},
-                err -> fail("Should not have error"));
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -47,10 +39,7 @@ class OptionalResult_VerifyValue_Predicate_ErrorFunction_Test {
         OptionalResult<String, String> result =
                 OptionalResult.<String, String>error("OriginalError")
                         .verifyValue(val -> val.length() == 5, (v) -> "Error " + v);
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> fail("Should not be empty"),
-                err -> assertThat(err).isEqualTo("OriginalError"));
+        assertThat(result).hasError("OriginalError");
     }
 
     @Test
@@ -73,10 +62,7 @@ class OptionalResult_VerifyValue_Predicate_ErrorFunction_Test {
                         .verify(
                                 Optional::isPresent,
                                 (v) -> "Error empty");
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> fail("Should not be empty"),
-                err -> assertThat(err).isEqualTo("Error empty"));
+        assertThat(result).hasError("Error empty");
     }
 
     @Test
@@ -86,10 +72,7 @@ class OptionalResult_VerifyValue_Predicate_ErrorFunction_Test {
                         .verify(
                                 Optional::isEmpty,
                                 (v) -> "Error empty");
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> {},
-                err -> fail("Should not be error"));
+        assertThat(result).isEmpty();
     }
 
     @Test

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_MapToOptional_Test {
 
@@ -13,10 +14,7 @@ class OptionalResult_MapToOptional_Test {
         OptionalResult<Integer, String> result =
                 OptionalResult.<String, String>success("Success")
                         .mapToOptional(maybeVal -> Optional.of(7));
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo(7),
-                () -> fail("Should not be empty"),
-                err -> fail("Expected no error"));
+        assertThat(result).hasValue(7);
     }
 
     @Test

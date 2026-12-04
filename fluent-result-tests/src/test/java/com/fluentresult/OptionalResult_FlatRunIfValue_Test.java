@@ -3,51 +3,36 @@ package com.fluentresult;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_FlatRunIfValue_Test {
 
     @Test
     void flatRunIfValue_success_shouldReturnUnalteredInstance() {
-       OptionalResult.success("Success")
-                .flatRunIfValue(VoidResult::success)
-                .consumeEither(
-                        val -> assertThat(val).isEqualTo("Success"),
-                        () -> fail("Should not be empty"),
-                        err -> fail("Should not be error")
-                );
+        assertThat(OptionalResult.success("Success")
+                .flatRunIfValue(VoidResult::success))
+                .hasValue("Success");
     }
 
     @Test
     void flatRunIfValue_success_shouldReturnErrorFromVoidResult() {
-        OptionalResult.success("Success")
-                .flatRunIfValue(() -> VoidResult.error("Error"))
-                .consumeEither(
-                        val -> fail("Should not have value"),
-                        () -> fail("Should not be empty"),
-                        err -> assertThat(err).isEqualTo("Error")
-                );
+        assertThat(OptionalResult.success("Success")
+                .flatRunIfValue(() -> VoidResult.error("Error")))
+                .hasError("Error");
     }
 
     @Test
     void flatRunIfValue_empty_shouldNotRunSupplier() {
-        OptionalResult.empty()
-                .flatRunIfValue(() -> { throw new RuntimeException(); })
-                .consumeEither(
-                        val -> fail("Should not be success"),
-                        () -> {},
-                        err -> fail("Should not be error")
-                );
+        assertThat(OptionalResult.empty()
+                .flatRunIfValue(() -> { throw new RuntimeException(); }))
+                .isEmpty();
     }
 
     @Test
     void flatRunIfValue_error_shouldNotRunSupplier() {
-        OptionalResult.error("Error")
-                .flatRunIfValue(() -> { throw new RuntimeException(); })
-                .consumeEither(
-                        val -> fail("Should not have value"),
-                        () -> fail("Should not be empty"),
-                        err -> assertThat(err).isEqualTo("Error")
-                );
+        assertThat(OptionalResult.error("Error")
+                .flatRunIfValue(() -> { throw new RuntimeException(); }))
+                .hasError("Error");
     }
 
     @Test

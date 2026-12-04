@@ -2,18 +2,14 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class Result_MapToBoolean_Test {
 
     @Test
     void mapToBoolean_success_shouldMapToBoolean() {
         Result<String, String> result = Result.success("Success");
-        result.mapToBoolean(val -> true).consumeEither(
-                val -> assertThat(val).isEqualTo(true),
-                err -> fail("Should not be error")
-        );
+        assertThat(result.mapToBoolean(val -> true)).isTrue();
     }
 
     @Test

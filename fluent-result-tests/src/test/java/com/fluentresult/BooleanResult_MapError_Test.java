@@ -2,6 +2,7 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.*;
 
 class BooleanResult_MapError_Test {
@@ -9,20 +10,14 @@ class BooleanResult_MapError_Test {
     @Test
     void mapError_success_shouldNotMap() {
         BooleanResult<String> result = BooleanResult.success(true);
-        result.mapError(err -> fail("Should not run")).consumeEither(
-                val -> assertThat(val).isTrue(),
-                err -> fail("Should not be error")
-        );
+        assertThat(result.mapError(err -> fail("Should not run"))).isTrue();
     }
 
     @Test
     void mapError_error_shouldMapError() {
         BooleanResult<String> result = BooleanResult.error("Error");
-        result.mapError(String::length)
-                .consumeEither(
-                        val -> fail("Should not have value"),
-                        err -> assertThat(err).isEqualTo(5)
-                );
+        assertThat(result.mapError(String::length))
+                .hasError(5);
     }
 
     @Test

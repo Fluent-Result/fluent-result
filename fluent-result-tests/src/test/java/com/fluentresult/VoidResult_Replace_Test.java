@@ -2,8 +2,8 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
 
 class VoidResult_Replace_Test {
 
@@ -12,9 +12,7 @@ class VoidResult_Replace_Test {
         Result<String, String> result =
                 VoidResult.<String>success()
                         .replace(() -> "Success");
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                err -> fail("Expected no error"));
+        assertThat(result).hasValue("Success");
     }
 
     @Test

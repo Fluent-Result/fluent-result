@@ -3,22 +3,17 @@ package com.fluentresult;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class VoidResult_Handle_Test {
 
     @Test
     void handle_success_shouldBeSuccess() {
-        List<String> resultList = new ArrayList<>();
         VoidResult<Exception> result = VoidResult.handle(() -> {});
-        result.consumeEither(
-                () -> resultList.add("Success"),
-                err -> fail("Should not be error")
-        );
-        assertThat(resultList.get(0)).isEqualTo("Success");
+        assertThat(result).isSuccess();
     }
 
     @Test
@@ -26,10 +21,7 @@ class VoidResult_Handle_Test {
         VoidResult<Exception> result = VoidResult.handle(() -> {
             throw new IOException("Error");
         });
-        result.consumeEither(
-                () -> fail("Should not be success"),
-                err -> assertThat(err).isInstanceOf(IOException.class)
-        );
+        assertThat(result).error().isInstanceOf(IOException.class);
     }
 
     @Test
@@ -45,10 +37,7 @@ class VoidResult_Handle_Test {
         });
         boolean interrupted = Thread.interrupted(); // reads and clears the flag
         assertThat(interrupted).isTrue();
-        result.consumeEither(
-                () -> fail("Should not be success"),
-                err -> assertThat(err).isInstanceOf(InterruptedException.class)
-        );
+        assertThat(result).error().isInstanceOf(InterruptedException.class);
     }
 
     @Test

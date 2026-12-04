@@ -3,6 +3,8 @@ package com.fluentresult;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_FlatMapValueWithOptionalResult_Test {
 
@@ -12,10 +14,7 @@ class OptionalResult_FlatMapValueWithOptionalResult_Test {
                 OptionalResult.<String, String>success("Success")
                         .flatMapValueWithOptionalResult(val ->
                                 OptionalResult.success(val.length()));
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo(7),
-                () -> fail("Should not be empty"),
-                err -> fail("Expected no error"));
+        assertThat(result).hasValue(7);
     }
 
     @Test
@@ -23,10 +22,7 @@ class OptionalResult_FlatMapValueWithOptionalResult_Test {
         OptionalResult<Integer, String> result =
                 OptionalResult.<String, String>success("Success")
                         .flatMapValueWithOptionalResult(val -> OptionalResult.empty());
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> {},
-                err -> fail("Expected no error"));
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -34,10 +30,7 @@ class OptionalResult_FlatMapValueWithOptionalResult_Test {
         OptionalResult<Integer, String> result =
                 OptionalResult.<String, String>success("Success")
                         .flatMapValueWithOptionalResult(val -> OptionalResult.error("Error"));
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> fail("Should not be empty"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test
@@ -45,10 +38,7 @@ class OptionalResult_FlatMapValueWithOptionalResult_Test {
         OptionalResult<Integer, String> result =
                 OptionalResult.<String, String>empty()
                         .flatMapValueWithOptionalResult(val -> fail("Should not be run"));
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> {},
-                err -> fail("Expected no error"));
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -56,10 +46,7 @@ class OptionalResult_FlatMapValueWithOptionalResult_Test {
         OptionalResult<Integer, String> result =
                 OptionalResult.<String, String>error("OriginalError")
                         .flatMapValueWithOptionalResult(val -> fail("Should not be run"));
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> fail("Should not be empty"),
-                err -> assertThat(err).isEqualTo("OriginalError"));
+        assertThat(result).hasError("OriginalError");
     }
 
     @Test

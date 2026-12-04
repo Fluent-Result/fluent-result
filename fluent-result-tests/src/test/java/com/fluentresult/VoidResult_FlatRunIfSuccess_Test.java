@@ -2,38 +2,30 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.*;
 
 class VoidResult_FlatRunIfSuccess_Test {
 
     @Test
     void flatRunIfSuccess_success_shouldReturnUnalteredInstance() {
-       VoidResult.success()
-                .flatRunIfSuccess(VoidResult::success)
-                .consumeEither(
-                        () -> {},
-                        err -> fail("Should not be error")
-                );
+        assertThat(VoidResult.success()
+                .flatRunIfSuccess(VoidResult::success))
+                .isSuccess();
     }
 
     @Test
     void flatRunIfSuccess_success_shouldReturnErrorFromVoidResult() {
-        VoidResult.success()
-                .flatRunIfSuccess(() -> VoidResult.error("Error"))
-                .consumeEither(
-                        () -> fail("Should not have value"),
-                        err -> assertThat(err).isEqualTo("Error")
-                );
+        assertThat(VoidResult.success()
+                .flatRunIfSuccess(() -> VoidResult.error("Error")))
+                .hasError("Error");
     }
 
     @Test
     void flatRunIfSuccess_error_shouldNotRunSupplier() {
-        VoidResult.error("Error")
-                .flatRunIfSuccess(() -> { throw new RuntimeException(); })
-                .consumeEither(
-                        () -> fail("Should not have value"),
-                        err -> assertThat(err).isEqualTo("Error")
-                );
+        assertThat(VoidResult.error("Error")
+                .flatRunIfSuccess(() -> { throw new RuntimeException(); }))
+                .hasError("Error");
     }
 
     @Test

@@ -4,9 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.function.Supplier;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
 
 class Result_Verify_Predicate_Test {
 
@@ -14,54 +13,42 @@ class Result_Verify_Predicate_Test {
     void verify_predicate_success_shouldKeepSuccessResultWhenVerifiedTrue() {
         Result<String, String> result = Result.<String, String>success("Success")
                 .verify(val -> val.length() == 7, () -> "ValidationError");
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                err -> fail("Expected no error"));
+        assertThat(result).hasValue("Success");
     }
 
     @Test
     void verify_predicate_success_shouldChangeToProvidedErrorWhenVerifiedFalse() {
         Result<String, String> result = Result.<String, String>success("Success")
                 .verify(val -> val.length() == 5, () -> "ValidationError");
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("ValidationError"));
+        assertThat(result).hasError("ValidationError");
     }
 
     @Test
     void verify_predicate_success_shouldChangeToProvidedFunctionErrorWhenVerifiedFalse() {
         Result<String, String> result = Result.<String, String>success("Success")
                 .verify(val -> val.length() == 5, (s) -> "ValidationError " + s);
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("ValidationError Success"));
+        assertThat(result).hasError("ValidationError Success");
     }
 
     @Test
     void verify_predicate_success_shouldChangeToProvidedFunctionErrorWhenVerifiedTrue() {
         Result<String, String> result = Result.<String, String>success("Success")
                 .verify(val -> !val.isEmpty(), (s) -> "ValidationError " + s);
-        result.consumeEither(
-                val -> {},
-                err -> fail("Expected failure"));
+        assertThat(result).isSuccess();
     }
 
     @Test
     void verify_predicate_error_shouldKeepOriginalError() {
         Result<String, String> result = Result.<String, String>error("Error")
                 .verify(val -> val.length() == 5, () -> "ValidationError");
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test
     void verify_predicate_error_function_shouldKeepOriginalError() {
         Result<String, String> result = Result.<String, String>error("Error")
                 .verify(val -> val.length() == 5, (s) -> "ValidationError " + s);
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test
@@ -72,9 +59,7 @@ class Result_Verify_Predicate_Test {
                             throw new RuntimeException();
                         },
                         () -> "ValidationError");
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test

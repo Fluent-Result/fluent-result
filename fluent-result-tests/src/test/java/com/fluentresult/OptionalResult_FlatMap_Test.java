@@ -3,19 +3,16 @@ package com.fluentresult;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_FlatMap_Test {
 
     @Test
     void flatMap_success_shouldFlatMapValue() {
         OptionalResult<String, String> result = OptionalResult.success("Success");
-        result.flatMap(
-                maybeVal -> Result.success(maybeVal.map(String::length).orElse(3)))
-                .consumeEither(
-                        val -> assertThat(val).isEqualTo(7),
-                        err -> fail("Should not be error")
-                );
+        assertThat(result.flatMap(
+                maybeVal -> Result.success(maybeVal.map(String::length).orElse(3))))
+                .hasValue(7);
     }
 
     @Test

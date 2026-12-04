@@ -2,13 +2,12 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_Verify_Predicate_Test {
 
@@ -18,10 +17,7 @@ class OptionalResult_Verify_Predicate_Test {
                 .verify(
                         maybeVal -> maybeVal.map(val -> val.length() == 7).orElse(false),
                         () -> "ValidationError");
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                () -> fail("Should not be empty"),
-                err -> fail("Should not be error"));
+        assertThat(result).hasValue("Success");
     }
 
     @Test
@@ -30,9 +26,7 @@ class OptionalResult_Verify_Predicate_Test {
                 .verify(
                         maybeVal -> maybeVal.map(val -> val.length() == 5).orElse(false),
                         () -> "ValidationError");
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("ValidationError"));
+        assertThat(result).hasError("ValidationError");
     }
     @Test
     void verify_predicate_empty_shouldKeepSuccessResultWhenVerifiedTrue() {
@@ -40,12 +34,7 @@ class OptionalResult_Verify_Predicate_Test {
                 .verify(
                         Optional::isEmpty,
                         () -> "ValidationError");
-        List<String> results = new ArrayList<>();
-        OptionalResult<String, String> consumed = result.consumeEither(
-                val -> fail("Expected empty"),
-                () -> results.add("Empty"),
-                err -> fail("Should not be error"));
-        assertThat(consumed).isNotNull();
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -54,9 +43,7 @@ class OptionalResult_Verify_Predicate_Test {
                 .verify(
                         Optional::isPresent,
                         () -> "ValidationError");
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("ValidationError"));
+        assertThat(result).hasError("ValidationError");
     }
 
     @Test
@@ -65,9 +52,7 @@ class OptionalResult_Verify_Predicate_Test {
                 .verify(
                         maybeVal -> maybeVal.map(val -> val.length() == 5).orElse(false),
                         () -> "ValidationError");
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test
@@ -78,9 +63,7 @@ class OptionalResult_Verify_Predicate_Test {
                             throw new RuntimeException();
                         },
                         () -> "ValidationError");
-        result.consumeEither(
-                val -> fail("Expected no value"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test

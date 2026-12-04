@@ -4,47 +4,32 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_FlatReplaceEmptyWithResult_Test {
 
     @Test
     void flatReplaceEmptyWithResult_empty_shouldReturnSupplierValue() {
         OptionalResult<String, String> result = OptionalResult.empty();
-        result.flatReplaceEmptyWithResult(() -> Result.success("Success"))
-                .consumeEither(
-                        val -> assertThat(val).isEqualTo("Success"),
-                        err -> fail("Should not be error")
-                );
+        assertThat(result.flatReplaceEmptyWithResult(() -> Result.success("Success"))).hasValue("Success");
     }
 
     @Test
     void flatReplaceEmptyWithResult_empty_shouldReturnSupplierError() {
         OptionalResult<String, String> result = OptionalResult.empty();
-        result.flatReplaceEmptyWithResult(() -> Result.error("Failed"))
-                .consumeEither(
-                        val -> fail("Should not be value"),
-                        err -> assertThat(err).isEqualTo("Failed")
-                );
+        assertThat(result.flatReplaceEmptyWithResult(() -> Result.error("Failed"))).hasError("Failed");
     }
 
     @Test
     void flatReplaceEmptyWithResult_success_shouldRemainSuccessValue() {
         OptionalResult<String, String> result = OptionalResult.success("Success 1");
-        result.flatReplaceEmptyWithResult(() -> Result.success("Success 2"))
-                .consumeEither(
-                        val -> assertThat(val).isEqualTo("Success 1"),
-                        err -> fail("Should not be error")
-                );
+        assertThat(result.flatReplaceEmptyWithResult(() -> Result.success("Success 2"))).hasValue("Success 1");
     }
 
     @Test
     void flatReplaceEmptyWithResult_success_shouldRemainErrorValue() {
         OptionalResult<String, String> result = OptionalResult.error("Failed");
-        result.flatReplaceEmptyWithResult(() -> Result.error("Success"))
-                .consumeEither(
-                        val -> fail("Should not be success value"),
-                        err -> assertThat(err).isEqualTo("Failed")
-                );
+        assertThat(result.flatReplaceEmptyWithResult(() -> Result.error("Success"))).hasError("Failed");
     }
 
     @Test

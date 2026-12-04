@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_MapToBoolean_Test {
 
@@ -12,9 +13,7 @@ class OptionalResult_MapToBoolean_Test {
         BooleanResult<String> result =
                 OptionalResult.<String, String>success("Success")
                         .mapToBoolean(maybeVal -> true);
-        result.consumeEither(
-                val -> assertThat(val).isTrue(),
-                err -> fail("Should not be error"));
+        assertThat(result).isTrue();
     }
 
     @Test
@@ -50,8 +49,6 @@ class OptionalResult_MapToBoolean_Test {
         BooleanResult<String> result =
                 OptionalResult.<String, String>error("Error")
                         .mapToBoolean(maybeVal -> true);
-        result.consumeEither(
-                val -> fail("Should be error"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 }

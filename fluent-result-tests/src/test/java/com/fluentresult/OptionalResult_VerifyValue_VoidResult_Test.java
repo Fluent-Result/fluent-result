@@ -3,6 +3,7 @@ package com.fluentresult;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 
 class OptionalResult_VerifyValue_VoidResult_Test {
 
@@ -11,10 +12,7 @@ class OptionalResult_VerifyValue_VoidResult_Test {
         OptionalResult<String, String> result =
                 OptionalResult.<String, String>success("Success")
                         .verifyValue(val -> VoidResult.success());
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo("Success"),
-                () -> fail("Should not be empty"),
-                err -> fail("Expected no error"));
+        assertThat(result).hasValue("Success");
     }
 
     @Test
@@ -22,10 +20,7 @@ class OptionalResult_VerifyValue_VoidResult_Test {
         OptionalResult<String, String> result =
                 OptionalResult.<String, String>success("Success")
                         .verifyValue(val -> VoidResult.error("Error"));
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> fail("Should not be empty"),
-                err -> assertThat(err).isEqualTo("Error"));
+        assertThat(result).hasError("Error");
     }
 
     @Test
@@ -33,10 +28,7 @@ class OptionalResult_VerifyValue_VoidResult_Test {
         OptionalResult<String, String> result =
                 OptionalResult.<String, String>empty()
                         .verifyValue(val -> fail("Should not run"));
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> {},
-                err -> fail("Should not have error"));
+        assertThat(result).isEmpty();
     }
 
     @Test
@@ -44,10 +36,7 @@ class OptionalResult_VerifyValue_VoidResult_Test {
         OptionalResult<String, String> result =
                 OptionalResult.<String, String>error("OriginalError")
                         .verifyValue(val -> fail("Should not run"));
-        result.consumeEither(
-                val -> fail("Should not have value"),
-                () -> fail("Should not be empty"),
-                err -> assertThat(err).isEqualTo("OriginalError"));
+        assertThat(result).hasError("OriginalError");
     }
 
     @Test

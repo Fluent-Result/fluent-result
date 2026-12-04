@@ -2,6 +2,7 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.*;
 
 class Result_FlatMap_Test {
@@ -9,11 +10,8 @@ class Result_FlatMap_Test {
     @Test
     void flatMap_success_shouldFlatMapValue() {
         Result<String, String> result = Result.success("Success");
-        result.flatMap(val -> Result.success(val.length()))
-                .consumeEither(
-                        val -> assertThat(val).isEqualTo(7),
-                        err -> fail("Should not be error")
-                );
+        assertThat(result.flatMap(val -> Result.success(val.length())))
+                .hasValue(7);
     }
 
     @Test
@@ -21,10 +19,7 @@ class Result_FlatMap_Test {
         Result<String, String> result = Result.error("Error");
         Result<String, String> flatMapped = result.flatMap(
                 val -> fail("Should not be run"));
-        flatMapped.consumeEither(
-                        val -> fail("Should not have value"),
-                        err -> assertThat(err).isEqualTo("Error")
-                );
+        assertThat(flatMapped).hasError("Error");
     }
 
     @Test

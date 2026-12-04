@@ -2,6 +2,7 @@ package com.fluentresult;
 
 import org.junit.jupiter.api.Test;
 
+import static com.fluentresult.assertj.FluentResultAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
@@ -12,9 +13,7 @@ class BooleanResult_Map_Test {
         Result<Integer, String> result =
                 BooleanResult.<String>success(true)
                         .map(val -> val ? 5 : 3);
-        result.consumeEither(
-                val -> assertThat(val).isEqualTo(5),
-                err -> fail("Should not be error"));
+        assertThat(result).hasValue(5);
     }
 
     @Test
