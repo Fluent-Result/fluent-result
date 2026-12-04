@@ -41,6 +41,7 @@
     <subprojects>
         <subproject>fluent-result</subproject>
         <subproject>fluent-result-assertj</subproject>
+        <subproject>fluent-result-tests</subproject>
     </subprojects>
 
     <dependencyManagement>
@@ -48,6 +49,11 @@
             <dependency>
                 <groupId>com.fluentresult</groupId>
                 <artifactId>fluent-result</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fluentresult</groupId>
+                <artifactId>fluent-result-assertj</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

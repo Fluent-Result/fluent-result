@@ -6,18 +6,10 @@
     <name>Fluent Result</name>
     <description>A result library helping you get rid of your exceptions, handling errors in a more fluent way.</description>
 
-    <dependencies>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.assertj</groupId>
-            <artifactId>assertj-core</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
+    <properties>
+        <!-- The tests live in fluent-result-tests, which runs PIT against this module -->
+        <skipPitest>true</skipPitest>
+    </properties>
 
     <build>
         <plugins>
