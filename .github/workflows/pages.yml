@@ -1,0 +1,83 @@
+name: Publish Site
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:  # Allows manual triggering
+    inputs:
+      tag:
+        description: 'Release tag to publish, defaults to the latest tag'
+        required: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check out release tag
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [ -z "$TAG" ]; then
+            TAG=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          fi
+          git checkout "$TAG"
+          echo "RELEASE_VERSION=${TAG#v}" >> $GITHUB_ENV
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Cache Maven Wrapper
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Generate Javadoc
+        run: |
+          ./mvnw -B -P '!normal' -Dmaven.test.skip compile javadoc:aggregate
+          cp -r target/reports/apidocs site/apidocs
+
+      - name: Set version in site config
+        run: |
+          sed -i "s/^fluent_result_version: .*/fluent_result_version: $RELEASE_VERSION/" site/_config.yml
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./site
+          destination: ./_site
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v4
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-26.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
