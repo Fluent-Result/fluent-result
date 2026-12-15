@@ -48,10 +48,10 @@ jobs:
           path: ~/.m2/wrapper
           key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
 
+      # The javadoc is added to the site after the Jekyll build. If Jekyll processed it,
+      # the license files in apidocs/legal/*.md would become pages in the navigation.
       - name: Generate Javadoc
-        run: |
-          ./mvnw -B -P '!normal' -Dmaven.test.skip compile javadoc:aggregate
-          cp -r target/reports/apidocs site/apidocs
+        run: ./mvnw -B -P '!normal' -Dmaven.test.skip compile javadoc:aggregate
 
       - name: Set version in site config
         run: |
@@ -82,6 +82,7 @@ jobs:
 
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -r "$GITHUB_WORKSPACE/_site/." .
+          cp -r "$GITHUB_WORKSPACE/target/reports/apidocs" apidocs
           # Already built by Jekyll, so GitHub must serve the files as they are
           touch .nojekyll
 
