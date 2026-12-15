@@ -5,14 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-15
 ### Added
 - New module `fluent-result-assertj` (`com.fluentresult:fluent-result-assertj`) with AssertJ assertions for `Result`, `OptionalResult`, `BooleanResult` and `VoidResult`, available through `FluentResultAssertions.assertThat`.
 - `module-info.java` declaring the module `com.fluentresult`, replacing the `Automatic-Module-Name` manifest entry. The module name is unchanged.
+- Support for pattern matching with `switch`: each result type now has record implementations (`Result.Success`/`Result.Error`, `OptionalResult.Value`/`OptionalResult.Empty`/`OptionalResult.Error`, `BooleanResult.Success`/`BooleanResult.Error`, `VoidResult.Success`/`VoidResult.Error`) that can be matched exhaustively.
+- Documentation site on GitHub Pages with a usage guide and javadoc for `fluent-result` and `fluent-result-assertj`. The README now covers installation and a short example.
 
 ### Changed
+- **Breaking:** Requires Java 21. The library was previously compiled for Java 8.
+- **Breaking:** `Result`, `OptionalResult`, `BooleanResult` and `VoidResult` are now sealed interfaces instead of classes. The internal `BaseResult` and `Implementations` classes are removed.
 - **Breaking:** `BooleanResult.orElse`, `orElseGet` and `orElseThrow` now take and return primitive `boolean` instead of `Boolean`. `orElseGet` throws `NullPointerException` if the given function returns `null`.
+- **Breaking:** `flatRecover` now has the signature `<F> Result<T, F> flatRecover(Function<? super E, ? extends Result<? extends T, ? extends F>>)` (and the equivalent on the other result types), so it keeps the success type and can change the error type. It previously changed the success type and kept the error type ([#37](https://github.com/fluent-result/fluent-result/issues/37)).
+- **Breaking:** `OptionalResult.flatReplaceEmpty` and `flatReplaceEmptyWithResult` no longer take a type parameter `<N>` and return a result with the same value type `T`. The old signature could cause a `ClassCastException` far from the cause.
 - Widened functional parameters consistently across `Result`, `OptionalResult`, `BooleanResult` and `VoidResult` to accept `? super` input types and `? extends` return types. This includes the exception mapper of `handle`, all success-side parameters of `BooleanResult`, the `flatMapValueWith*` methods of `OptionalResult`, and `OptionalResult.orElse`/`orElseGet` which now accept `Optional<? extends T>`.
+- Null checks are consistent across all result types: `null` arguments and `null` return values from given functions throw `NullPointerException`, and function arguments are checked even when they are not invoked. Javadoc is updated to match.
+
+### Removed
+- **Breaking:** The deprecated method `run`. Use `runAlways` instead.
+
+### Fixed
+- `handle` now restores the thread's interrupt status when the callable throws `InterruptedException`.
 
 ## [1.8.0] - 2026-11-03
 ### Changed
