@@ -10,8 +10,8 @@ project:
     - Marvin Bredal Lillehaug
   languages:
     java:
-      groupId: com.fluent-result
-      version: '8'
+      groupId: com.fluentresult
+      version: '21'
 
 release:
   github:
