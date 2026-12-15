@@ -1,6 +1,6 @@
 title: Fluent Result
 description: A Java result library helping you get rid of exceptions, enabling a more fluent coding style.
-baseurl: /fluent-result
+baseurl: ""
 url: https://fluent-result.github.io
 
 remote_theme: just-the-docs/just-the-docs
@@ -21,7 +21,7 @@ aux_links:
 
 nav_external_links:
   - title: API (Javadoc)
-    url: https://fluent-result.github.io/fluent-result/apidocs/
+    url: https://fluent-result.github.io/apidocs/
     opens_in_new_tab: false
   - title: Changelog
     url: https://github.com/fluent-result/fluent-result/blob/main/CHANGELOG.md

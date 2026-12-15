@@ -7,7 +7,7 @@
 
 A Java result library helping you get rid of exceptions, enabling a more fluent coding style.
 
-**Documentation: https://fluent-result.github.io/fluent-result/**
+**Documentation: https://fluent-result.github.io/**
 
 ## Installation
 
@@ -48,6 +48,6 @@ Besides `Result<T, E>` the library provides `OptionalResult<T, E>`, `BooleanResu
 
 ## Documentation
 
-- [Guide](https://fluent-result.github.io/fluent-result/): creating and chaining results, the result types, verifying and extracting values, pattern matching and testing with AssertJ
-- [API (Javadoc)](https://fluent-result.github.io/fluent-result/apidocs/)
+- [Guide](https://fluent-result.github.io/): creating and chaining results, the result types, verifying and extracting values, pattern matching and testing with AssertJ
+- [API (Javadoc)](https://fluent-result.github.io/apidocs/)
 - [Changelog](CHANGELOG.md)

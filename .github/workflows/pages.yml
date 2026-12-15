@@ -11,8 +11,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -59,25 +57,40 @@ jobs:
         run: |
           sed -i "s/^fluent_result_version: .*/fluent_result_version: $RELEASE_VERSION/" site/_config.yml
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
       - name: Build site
         uses: actions/jekyll-build-pages@v1
         with:
           source: ./site
           destination: ./_site
 
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v4
+      # The site is served from the organization site repository, so GitHub
+      # serves it at https://fluent-result.github.io/ rather than under /fluent-result.
+      # SITE_DEPLOY_KEY is the private half of a deploy key with write access to that repository.
+      - name: Publish to fluent-result.github.io
+        env:
+          DEPLOY_KEY: ${{ secrets.SITE_DEPLOY_KEY }}
+          PUBLISH_DIR: ${{ runner.temp }}/publish
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/site_deploy_key
+          chmod 600 ~/.ssh/site_deploy_key
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/site_deploy_key -o IdentitiesOnly=yes"
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-26.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          git clone --depth 1 git@github.com:Fluent-Result/fluent-result.github.io.git "$PUBLISH_DIR"
+          cd "$PUBLISH_DIR"
+          git checkout -B main
+
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r "$GITHUB_WORKSPACE/_site/." .
+          # Already built by Jekyll, so GitHub must serve the files as they are
+          touch .nojekyll
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Site is unchanged, nothing to publish"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish site for fluent-result $RELEASE_VERSION"
+          git push origin main
