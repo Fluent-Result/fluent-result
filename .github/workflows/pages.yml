@@ -1,0 +1,96 @@
+name: Publish Site
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:  # Allows manual triggering
+    inputs:
+      tag:
+        description: 'Release tag to publish, defaults to the latest tag'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check out release tag
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [ -z "$TAG" ]; then
+            TAG=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          fi
+          git checkout "$TAG"
+          echo "RELEASE_VERSION=${TAG#v}" >> $GITHUB_ENV
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Cache Maven Wrapper
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Generate Javadoc
+        run: |
+          ./mvnw -B -P '!normal' -Dmaven.test.skip compile javadoc:aggregate
+          cp -r target/reports/apidocs site/apidocs
+
+      - name: Set version in site config
+        run: |
+          sed -i "s/^fluent_result_version: .*/fluent_result_version: $RELEASE_VERSION/" site/_config.yml
+
+      - name: Build site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./site
+          destination: ./_site
+
+      # The site is served from the organization site repository, so GitHub
+      # serves it at https://fluent-result.github.io/ rather than under /fluent-result.
+      # SITE_DEPLOY_KEY is the private half of a deploy key with write access to that repository.
+      - name: Publish to fluent-result.github.io
+        env:
+          DEPLOY_KEY: ${{ secrets.SITE_DEPLOY_KEY }}
+          PUBLISH_DIR: ${{ runner.temp }}/publish
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/site_deploy_key
+          chmod 600 ~/.ssh/site_deploy_key
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/site_deploy_key -o IdentitiesOnly=yes"
+
+          git clone --depth 1 git@github.com:Fluent-Result/fluent-result.github.io.git "$PUBLISH_DIR"
+          cd "$PUBLISH_DIR"
+          git checkout -B main
+
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r "$GITHUB_WORKSPACE/_site/." .
+          # Already built by Jekyll, so GitHub must serve the files as they are
+          touch .nojekyll
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Site is unchanged, nothing to publish"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish site for fluent-result $RELEASE_VERSION"
+          git push origin main

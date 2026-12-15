@@ -1,0 +1,30 @@
+title: Fluent Result
+description: A Java result library helping you get rid of exceptions, enabling a more fluent coding style.
+baseurl: ""
+url: https://fluent-result.github.io
+
+remote_theme: just-the-docs/just-the-docs
+plugins:
+  - jekyll-remote-theme
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+aux_links:
+  GitHub:
+    - https://github.com/fluent-result/fluent-result
+  Maven Central:
+    - https://central.sonatype.com/artifact/com.fluentresult/fluent-result
+
+nav_external_links:
+  - title: API (Javadoc)
+    url: https://fluent-result.github.io/apidocs/
+    opens_in_new_tab: false
+  - title: Changelog
+    url: https://github.com/fluent-result/fluent-result/blob/main/CHANGELOG.md
+
+# Overwritten by the pages workflow with the released version
+fluent_result_version: 1.8.0
