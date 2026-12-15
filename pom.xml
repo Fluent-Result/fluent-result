@@ -113,6 +113,11 @@
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>4.0.0-beta-5</version>
                 </plugin>
+                <plugin>
+                    <groupId>org.pitest</groupId>
+                    <artifactId>pitest-maven</artifactId>
+                    <version>1.30.2</version>
+                </plugin>
             </plugins>
         </pluginManagement>
     </build>
@@ -129,7 +134,6 @@
                     <plugin>
                         <groupId>org.pitest</groupId>
                         <artifactId>pitest-maven</artifactId>
-                        <version>1.30.2</version>
                         <executions>
                             <execution>
                                 <phase>test</phase>

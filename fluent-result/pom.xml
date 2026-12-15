@@ -5,6 +5,7 @@
     <artifactId>fluent-result</artifactId>
     <name>Fluent Result</name>
     <description>A result library helping you get rid of your exceptions, handling errors in a more fluent way.</description>
+    <url>https://github.com/fluent-result/fluent-result</url>
 
     <properties>
         <!-- The tests live in fluent-result-tests, which runs PIT against this module -->

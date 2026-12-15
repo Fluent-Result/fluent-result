@@ -5,6 +5,7 @@
     <artifactId>fluent-result-assertj</artifactId>
     <name>Fluent Result AssertJ</name>
     <description>AssertJ assertions for Fluent Result.</description>
+    <url>https://github.com/fluent-result/fluent-result</url>
 
     <dependencies>
         <dependency>
