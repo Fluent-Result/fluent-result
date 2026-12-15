@@ -64,7 +64,7 @@ jobs:
 
       - name: Push release commit and tag
         run: git push --atomic origin "$GITHUB_REF_NAME" "v$RELEASE_VERSION"
-a
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
