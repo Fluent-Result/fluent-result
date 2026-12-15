@@ -2,7 +2,7 @@
 
     <groupId>com.fluentresult</groupId>
     <artifactId>fluent-result-parent</artifactId>
-    <version>2.0.0</version>
+    <version>2.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Fluent Result Parent</name>
     <description>A result library helping you get rid of your exceptions, handling errors in a more fluent way.</description>
